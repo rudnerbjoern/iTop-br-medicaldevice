@@ -1,0 +1,26 @@
+{
+    "$schema": "https://context7.com/schema/context7.json",
+    "projectTitle": "iTop BR Medical Devices",
+    "description": "An iTop CMDB extension for managing medical devices, laboratory equipment, manufacturers, models and device classifications. It documents DICOM Application Entities, communication links and lifecycle status, references TeemIP IP addresses and optionally maps links to native iTop Flow Management data flows.",
+    "folders": ["docs"],
+    "excludeFolders": ["docs/internal", ".github", ".dev", ".tmp", ".vscode", "tests", "scripts", "build", "dist", "generated", "node_modules"],
+    "excludeFiles": ["AGENTS.md", "CHANGELOG.md", "NEWS.md", "LICENSE"],
+    "rules": [
+        "Use main for iTop 3.3.0+ and br-medicaldevice 3.3.0. Keep itop/3.2 and itop/2.7 separate. Check the target branch's own module registrations.",
+        "Require itop-structure, itop-config-mgmt and itop-bridge-cmdb-services >= 3.3.0 and teemip-ip-mgmt >= 3.3.1 even for DICOMweb.",
+        "Use MedicalBrand and MedicalModel as Typology records. Reference them on MedicalDevice with medicalbrand_id and medicalmodel_id. Leave inherited Brand and Model keys separate.",
+        "MedicalDevice extends ConnectableCI through the FunctionalCI and PhysicalDevice hierarchy. Choose the most specific class, such as MedicalDeviceAnalyser or MedicalDeviceMIE. MedicalDevice itself is concrete.",
+        "Match MedicalModel.medicalbrand_id to the device brand and type to the exact device finalclass. Validate both in integrations because the picker filter alone cannot guarantee consistency.",
+        "Write AttributeExternalKey IDs and read derived AttributeExternalField values. Use iTop OQL with class names and attribute codes, for example SELECT MedicalDevice WHERE medicalmodel_id = 0.",
+        "Represent a logical endpoint with MedicalDicomApplicationEntity. Use medicaldevicemie_id for imaging equipment or functionalci_id for a Server or VirtualMachine in the same organization.",
+        "Use a unique aetitle per org_id matching ^[A-Z0-9_]{1,16}$. SCU and BOTH require modality and, except for dicomweb, an existing TeemIP IPAddress via ipaddress_id and port 1-65535. All dicomweb roles require endpoint_url.",
+        "For MedicalDicomCommunicationLink use distinct AEs in the link organization. Source must be SCU or BOTH and target SCP or BOTH for PUSH, PULL and BIDIR. Reconcile by org_id, source_ae_id, target_ae_id and direction.",
+        "Keep the initiator as source for PULL. Payload travels forward for PUSH, in reverse for PULL and both ways for BIDIR. Link status records governance without an automatic approval workflow or network enforcement.",
+        "Use br-medicaldevice-bridge-for-dataflows 1.0.0 only with br-medicaldevice and itop-flow-map >= 3.3.0. Resolve each AE to one distinct non-flow CI in the link organization. Edit managed fields through the link.",
+        "For eligible links production and deprecated yield active MedicalDicomDataFlow records. Planned, approved and obsolete links yield inactive flows. The extension neither sends DICOM traffic nor monitors connectivity."
+    ],
+    "previousVersions": [
+        { "branch": "itop/3.2" },
+        { "branch": "itop/2.7" }
+    ]
+}
